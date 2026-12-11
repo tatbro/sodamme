@@ -78,10 +78,7 @@ async function writeStateToGitHub(cfg, nextState, sha) {
   const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(
     cfg.path
   )}`;
-  const contentBase64 = Buffer.from(
-    JSON.stringify(nextState, null, 2),
-    "utf8"
-  ).toString("base64");
+  const contentBase64 = Buffer.from(JSON.stringify(nextState, null, 2), "utf8").toString("base64");
 
   const body = {
     message: "chore: update sodam state",
@@ -150,12 +147,6 @@ function buildGroups(participants, tableCount, perTable) {
 }
 
 function getRoute(req) {
-  if (Array.isArray(req.query?.route)) {
-    return req.query.route.join("/").replace(/^\/+|\/+$/g, "");
-  }
-  if (typeof req.query?.route === "string" && req.query.route) {
-    return req.query.route.replace(/^\/+|\/+$/g, "");
-  }
   const rawUrl = req.url || "";
   const pathname = rawUrl.split("?")[0];
   return pathname.replace(/^\/api\/?/, "").replace(/^\/+|\/+$/g, "");
@@ -232,7 +223,9 @@ export default async function handler(req, res) {
     } else if (route === "layout" && req.method === "POST") {
       const rawCount = body.tableCount;
       const parsedCount =
-        rawCount === "" || rawCount === null || rawCount === undefined ? 0 : Math.max(0, Number(rawCount) || 0);
+        rawCount === "" || rawCount === null || rawCount === undefined
+          ? 0
+          : Math.max(0, Number(rawCount) || 0);
       const parsedPerTable = Math.max(1, Math.min(50, Number(body.perTable) || 4));
       nextState.tableCount = parsedCount;
       nextState.perTable = parsedPerTable;
